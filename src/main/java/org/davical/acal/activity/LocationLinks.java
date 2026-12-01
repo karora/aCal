@@ -68,6 +68,19 @@ final class LocationLinks {
 	private static final Set<String> NEVER_LINKS = new HashSet<String>(Arrays.asList(
 			"file", "content", "android.resource", "android-app", "intent", "javascript", "data"));
 
+	/**
+	 * The servers whose links the Jitsi Meet app handles.  It does not ask
+	 * Android to verify them (it has no android:autoVerify), so since Android
+	 * 12 their https links open in a browser even when it is installed, unless
+	 * the user has changed that in the system settings.  Its own scheme needs
+	 * no verifying.
+	 */
+	private static final Set<String> JITSI_SERVERS = new HashSet<String>(Arrays.asList(
+			"meet.jit.si", "beta.meet.jit.si", "alpha.jitsi.net"));
+
+	/** Both the scheme and the package name of the Jitsi Meet app. */
+	private static final String JITSI = "org.jitsi.meet";
+
 	private LocationLinks() {}
 
 	/**
@@ -162,8 +175,40 @@ final class LocationLinks {
 				.addCategory(Intent.CATEGORY_BROWSABLE);
 	}
 
+	/**
+	 * To open a web link in an app which Android would not choose for it.
+	 * @return null if there is no such app for this link
+	 */
+	static Intent appIntent(String url) {
+		Uri uri = Uri.parse(url).normalizeScheme();
+		// All of the authority, so that nothing can be hidden in a user name or port
+		String server = uri.getAuthority();
+		if ( server == null || !JITSI_SERVERS.contains(server.toLowerCase(Locale.ROOT)) ) return null;
+		if ( !"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme()) ) return null;
+
+		// Only to Jitsi, because any app can claim its scheme and the link may let anyone into the meeting
+		return new Intent(Intent.ACTION_VIEW, uri.buildUpon().scheme(JITSI).build())
+				.addCategory(Intent.CATEGORY_BROWSABLE)
+				.setPackage(JITSI);
+	}
+
 	static Intent mapIntent(String place) {
 		return new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place)));
+	}
+
+	private static void openLink(Context context, String url) {
+		Intent app = appIntent(url);
+		if ( app != null ) {
+			// Tried rather than looked for, which would need <queries> in the manifest
+			try {
+				context.startActivity(app);
+				return;
+			}
+			catch ( ActivityNotFoundException | SecurityException e ) {
+				Log.i(TAG, app.getPackage() + " could not open its link: " + e.getClass().getSimpleName());
+			}
+		}
+		open(context, linkIntent(url));
 	}
 
 	private static void open(Context context, Intent intent) {
@@ -184,7 +229,7 @@ final class LocationLinks {
 
 		@Override
 		public void onClick(View widget) {
-			open(widget.getContext(), linkIntent(getURL()));
+			openLink(widget.getContext(), getURL());
 		}
 	}
 }

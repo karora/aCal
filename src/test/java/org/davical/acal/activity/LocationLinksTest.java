@@ -36,10 +36,13 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.shadows.ShadowToast;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.text.Spanned;
 import android.text.style.URLSpan;
 import android.view.View;
@@ -181,5 +184,64 @@ public class LocationLinksTest {
 		ShadowToast.reset();
 		map.performClick();
 		assertEquals(message, ShadowToast.getTextOfLatestToast());
+	}
+
+	/** Install an app which opens links with this scheme, and have only installed apps be found. */
+	private void install(String packageName, String scheme) throws Exception {
+		shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+		ShadowPackageManager packages = shadowOf(RuntimeEnvironment.getApplication().getPackageManager());
+		ComponentName name = new ComponentName(packageName, packageName + ".MainActivity");
+		packages.addActivityIfNotPresent(name);
+		IntentFilter filter = new IntentFilter(Intent.ACTION_VIEW);
+		filter.addCategory(Intent.CATEGORY_DEFAULT);
+		filter.addCategory(Intent.CATEGORY_BROWSABLE);
+		filter.addDataScheme(scheme);
+		packages.addIntentFilterForActivity(name, filter);
+	}
+
+	@Test
+	public void jitsiLinksOpenInTheJitsiApp() throws Exception {
+		install("org.example.browser", "https");
+		install("org.jitsi.meet", "org.jitsi.meet");
+
+		for ( String location : new String[] {
+				"https://meet.jit.si/MyRoom?jwt=a%2Bb#config.startWithAudioMuted=true",
+				"meet.jit.si/MyRoom?jwt=a%2Bb#config.startWithAudioMuted=true" } ) {
+			LocationLinks.show(text, map, location);
+			clickLink();
+
+			Intent started = shadowOf(activity).getNextStartedActivity();
+			assertEquals("org.jitsi.meet://meet.jit.si/MyRoom?jwt=a%2Bb#config.startWithAudioMuted=true",
+					started.getDataString());
+			assertEquals("org.jitsi.meet", started.getPackage());
+			assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE));
+			assertNull(shadowOf(activity).getNextStartedActivity());
+		}
+	}
+
+	@Test
+	public void jitsiLinksOpenAsUsualWithoutTheJitsiApp() throws Exception {
+		install("org.example.browser", "https");
+		// Another app which claims Jitsi's scheme is not given the link
+		install("org.example.other", "org.jitsi.meet");
+
+		LocationLinks.show(text, map, "https://meet.jit.si/MyRoom");
+		clickLink();
+
+		Intent started = shadowOf(activity).getNextStartedActivity();
+		assertEquals("https://meet.jit.si/MyRoom", started.getDataString());
+		assertNull(started.getPackage());
+		assertNull(ShadowToast.getLatestToast());
+	}
+
+	@Test
+	public void onlyLinksToJitsiServersAreForTheJitsiApp() {
+		assertNotNull(LocationLinks.appIntent("HTTPS://Meet.Jit.Si/MyRoom"));
+		for ( String url : new String[] {
+				"https://example.com/meet.jit.si/MyRoom", "https://meet.jit.si.example.com/MyRoom",
+				"https://meet.jit.si@example.com/MyRoom", "https://notmeet.jit.si/MyRoom",
+				"ftp://meet.jit.si/MyRoom", "tel:123", "mailto:bob@meet.jit.si" } ) {
+			assertNull(url, LocationLinks.appIntent(url));
+		}
 	}
 }
