@@ -64,6 +64,7 @@ public class AcalPreferencesFragment extends PreferenceFragmentCompat
 			this.addDefaultCollectionPreference((ListPreference)pm.findPreference(PrefNames.defaultNotesCollection), DavCollections.INCLUDE_JOURNAL );
 			this.addDefaultAlarmTonePreference(pm);
 			this.wireApplyThemeAccentPreference(pm);
+			JitsiServers.setUp(pm.findPreference(getString(R.string.prefJitsiServers)));
 
 			for (int i = 0; i < getPreferenceScreen().getPreferenceCount(); i++) {
 				initSummary(getPreferenceScreen().getPreference(i));
@@ -219,6 +220,8 @@ public class AcalPreferencesFragment extends PreferenceFragmentCompat
 	}
 
 	private void updatePrefSummary(Preference p) {
+		// One which provides its own does not allow it to be set
+		if ( p == null || p.getSummaryProvider() != null ) return;
 		if ( p instanceof ListPreference ) {
 			ListPreference listPref = (ListPreference) p;
 			p.setSummary(listPref.getEntry());

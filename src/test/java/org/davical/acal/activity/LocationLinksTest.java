@@ -97,6 +97,7 @@ public class LocationLinksTest {
 	public void findsWebAddressesWithoutAScheme() {
 		assertEquals(Collections.singletonList("https://meet.google.com/abc-defg-hij"), links("meet.google.com/abc-defg-hij"));
 		assertEquals(Collections.singletonList("https://www.example.com"), links("www.example.com"));
+		assertEquals(Collections.singletonList("https://jitsi.example.com:8443/Room"), links("jitsi.example.com:8443/Room"));
 	}
 
 	@Test
@@ -236,12 +237,12 @@ public class LocationLinksTest {
 
 	@Test
 	public void onlyLinksToJitsiServersAreForTheJitsiApp() {
-		assertNotNull(LocationLinks.appIntent("HTTPS://Meet.Jit.Si/MyRoom"));
+		assertNotNull(LocationLinks.appIntent(activity, "HTTPS://Meet.Jit.Si/MyRoom"));
 		for ( String url : new String[] {
 				"https://example.com/meet.jit.si/MyRoom", "https://meet.jit.si.example.com/MyRoom",
 				"https://meet.jit.si@example.com/MyRoom", "https://notmeet.jit.si/MyRoom",
 				"ftp://meet.jit.si/MyRoom", "tel:123", "mailto:bob@meet.jit.si" } ) {
-			assertNull(url, LocationLinks.appIntent(url));
+			assertNull(url, LocationLinks.appIntent(activity, url));
 		}
 	}
 }

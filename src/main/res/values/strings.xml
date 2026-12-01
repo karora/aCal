@@ -403,6 +403,11 @@
     <string name="cert_accept_all">Accept all future certificates from this server</string>
     <string name="cert_reject">Reject</string>
     <string name="prefTzServerBaseUrl_Title">Timezone Server URL</string>
+    <string name="prefJitsiServers_Title">Your Jitsi servers</string>
+    <string name="prefJitsiServers_Summary">Open links to your own Jitsi servers in the Jitsi Meet app, as for meet.jit.si</string>
+    <string name="prefJitsiServers_Message">Enter each server on its own line, such as jitsi.example.com. All links to these servers will open in the Jitsi Meet app, if it is installed.</string>
+    <!-- %1$s is what the user entered -->
+    <string name="prefJitsiServers_Invalid">Not saved, because “%1$s” is not the name of a server.</string>
     <string name="prefIgnoreValarmDescription_PrefTitle">Ignore VALARM Description</string>
     <string name="prefIgnoreValarmDescription_OnSummary">Use the VEVENT/VTODO summary in alarms</string>
     <string name="prefIgnoreValarmDescription_OffSummary">Use the VALARM description in alarms</string>

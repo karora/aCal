@@ -20,6 +20,7 @@
 	<string name="prefUnapprovedCertificates">UnapprovedCertificates</string>
 	<string name="prefAllowSelfSignedCerts">AllowSelfSignedCerts</string>
 	<string name="prefTzServerBaseUrl">TzServerBaseUrl</string>
+	<string name="prefJitsiServers">JitsiServers</string>
 	<string name="prefIgnoreValarmDescription">IgnoreValarmDescription</string>
 	<string name="prefDefaultEventsCollection">DefaultEventsCollection</string>
 	<string name="prefDefaultTasksCollection">DefaultTasksCollection</string>

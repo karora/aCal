@@ -65,6 +65,11 @@
             android:selectable="true"
             android:summary="@string/defaultTzServerBaseUrl"
             android:title="@string/prefTzServerBaseUrl_Title" />
+        <!-- Set up in JitsiServers.java, including its summary -->
+        <EditTextPreference
+            android:dialogMessage="@string/prefJitsiServers_Message"
+            android:key="@string/prefJitsiServers"
+            android:title="@string/prefJitsiServers_Title" />
     </PreferenceScreen>
     <PreferenceScreen
         android:key="alarmPreferences"

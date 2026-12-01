@@ -51,14 +51,14 @@ final class LocationLinks {
 
 	/**
 	 * Either a URL with its scheme (group 1), or a web address without one: a
-	 * host starting "www.", or a lower case host followed by a path, as in
-	 * "meet.google.com/abc-defg-hij".
+	 * host starting "www.", or a lower case host (and port) followed by a path,
+	 * as in "meet.google.com/abc-defg-hij".
 	 */
 	private static final Pattern LINK = Pattern.compile(
 			"(?<![\\w@/.+-])(?:"
 			+ "((?i:[a-z][a-z0-9+.-]*://|(?:tel|sips?|mailto|xmpp|geo):))[^\\s<>\"]+"
 			+ "|(?i:www\\.)[^\\s<>\"/]+\\.[^\\s<>\"]+"
-			+ "|(?:[a-z0-9-]+\\.)+[a-z]{2,}/[^\\s<>\"]+"
+			+ "|(?:[a-z0-9-]+\\.)+[a-z]{2,}(?::[0-9]+)?/[^\\s<>\"]+"
 			+ ")");
 
 	/**
@@ -68,17 +68,7 @@ final class LocationLinks {
 	private static final Set<String> NEVER_LINKS = new HashSet<String>(Arrays.asList(
 			"file", "content", "android.resource", "android-app", "intent", "javascript", "data"));
 
-	/**
-	 * The servers whose links the Jitsi Meet app handles.  It does not ask
-	 * Android to verify them (it has no android:autoVerify), so since Android
-	 * 12 their https links open in a browser even when it is installed, unless
-	 * the user has changed that in the system settings.  Its own scheme needs
-	 * no verifying.
-	 */
-	private static final Set<String> JITSI_SERVERS = new HashSet<String>(Arrays.asList(
-			"meet.jit.si", "beta.meet.jit.si", "alpha.jitsi.net"));
-
-	/** Both the scheme and the package name of the Jitsi Meet app. */
+	/** Both the scheme and the package name of the Jitsi Meet app.  Its own scheme needs no verifying. */
 	private static final String JITSI = "org.jitsi.meet";
 
 	private LocationLinks() {}
@@ -179,12 +169,13 @@ final class LocationLinks {
 	 * To open a web link in an app which Android would not choose for it.
 	 * @return null if there is no such app for this link
 	 */
-	static Intent appIntent(String url) {
+	static Intent appIntent(Context context, String url) {
 		Uri uri = Uri.parse(url).normalizeScheme();
 		// All of the authority, so that nothing can be hidden in a user name or port
-		String server = uri.getAuthority();
-		if ( server == null || !JITSI_SERVERS.contains(server.toLowerCase(Locale.ROOT)) ) return null;
-		if ( !"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme()) ) return null;
+		if ( !JitsiServers.includes(context, uri.getAuthority()) ) return null;
+		// Jitsi always uses https, which will not be on a port that is for http
+		boolean isHttp = "http".equals(uri.getScheme()) && uri.getPort() == -1;
+		if ( !isHttp && !"https".equals(uri.getScheme()) ) return null;
 
 		// Only to Jitsi, because any app can claim its scheme and the link may let anyone into the meeting
 		return new Intent(Intent.ACTION_VIEW, uri.buildUpon().scheme(JITSI).build())
@@ -197,7 +188,7 @@ final class LocationLinks {
 	}
 
 	private static void openLink(Context context, String url) {
-		Intent app = appIntent(url);
+		Intent app = appIntent(context, url);
 		if ( app != null ) {
 			// Tried rather than looked for, which would need <queries> in the manifest
 			try {
