@@ -21,7 +21,6 @@ package org.davical.acal.activity;
 import java.util.List;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -267,23 +266,6 @@ public class EventView extends AcalActivity implements  OnClickListener, Resourc
 			title = "Loading data...";
 		}
 
-		final String loc = location;
-		if (loc!= null && !loc.equals("")) {
-			mapButton.setClickable(true);
-			mapButton.setOnClickListener(new OnClickListener() {
-				public void onClick(View v) {
-					//replace whitespaces with '+'
-					loc.replace("\\s", "+");
-					Uri target = Uri.parse("geo:0,0?q="+loc);
-					startActivity(new Intent(android.content.Intent.ACTION_VIEW, target));
-					//start map view
-					return;
-				}
-			});
-		} else {
-			mapButton.setClickable(false);
-		}
-
 		int colour = DEFAULT_SIDE_COLOUR;
 
 		Collection collection = null;
@@ -307,8 +289,8 @@ public class EventView extends AcalActivity implements  OnClickListener, Resourc
 		}
 
 		if ( location != null && ! location.equals("") ) {
-				textLocation.setText(location);
-				locationLayout.setVisibility(View.VISIBLE);
+			LocationLinks.show(textLocation, mapButton, location);
+			locationLayout.setVisibility(View.VISIBLE);
 		} else {
 			locationLayout.setVisibility(View.GONE);
 		}

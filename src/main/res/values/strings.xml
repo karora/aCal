@@ -162,6 +162,8 @@
     <string name="Add">Add</string>
     <string name="UnNamedServer">Unnamed Server</string>
     <string name="LocationPrompt">Where:</string>
+    <!-- Shown after tapping a link in the location of an event or task, or the button to find it on a map -->
+    <string name="NoAppToOpenLocation">There is no app on this device that can open this location.</string>
     <string name="NotesPrompt">Notes:</string>
     <string name="AlarmsPrompt">Alarms:</string>
     <string name="RepeatsPrompt">Repeats:</string>

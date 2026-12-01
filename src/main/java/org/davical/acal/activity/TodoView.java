@@ -21,7 +21,6 @@ package org.davical.acal.activity;
 import java.util.List;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -78,7 +77,6 @@ public class TodoView extends AcalActivity
 	private Long	rid;
 	private String	rrid;
 	
-	private Button	map = null;
 	
 	private static final int REFRESH = 0;
 	private static final int FAIL = 1;
@@ -129,24 +127,6 @@ public class TodoView extends AcalActivity
 	}
 
 
-	private void setupMapButton() {
-		if ( todo == null || map != null ) return;
-		map = (Button) this.findViewById(R.id.TodoFindOnMapButton);
-		map.setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				
-				String loc = todo.getLocation();
-				//replace whitespaces with '+'
-				loc.replace("\\s", "+");
-				Uri target = Uri.parse("geo:0,0?q="+loc);
-				startActivity(new Intent(android.content.Intent.ACTION_VIEW, target)); 
-				//start map view
-				return;
-	
-			}
-		});
-	}
-	
 	private void populateLayout() {
 		String title = cacheTodo.getSummary();
 		if ( DEBUG ) Log.println(Constants.LOGD,TAG,
@@ -174,7 +154,6 @@ public class TodoView extends AcalActivity
 		AcalDateTime completed = cacheTodo.getCompletedDateTime();
 		
 		if ( todo != null ) {
-			setupMapButton();
 			location = todo.getLocation();
 			description = todo.getDescription();
 			alarms = new StringBuilder();
@@ -194,7 +173,7 @@ public class TodoView extends AcalActivity
 		
 		TextView locationView = (TextView) this.findViewById(R.id.TodoLocationContent);
 		if ( location != null && ! location.equals("") ) {
-			locationView.setText(location);
+			LocationLinks.show(locationView, this.findViewById(R.id.TodoFindOnMapButton), location);
 			((RelativeLayout) this.findViewById(R.id.TodoLocationLayout)).setVisibility(View.VISIBLE);
 		}
 		else {
