@@ -192,6 +192,46 @@ public class ICalendarFixturesTest {
 		});
 	}
 
+	/**
+	 * When a fixture has changed instances (a second component with a
+	 * RECURRENCE-ID), each instance of the rule in the .range period takes
+	 * its details from the component the calendar shows it with: the changed
+	 * instance that matches it exactly, the latest RANGE=THISANDFUTURE change
+	 * before it, or the master.  The .overrides file lists, one line per
+	 * instance: the slot the rule puts it at, then "->", then the summary and
+	 * start of the component it comes from.
+	 */
+	@Test
+	public void overridesResolveAsExpected() throws IOException {
+		final File expectedFile = sibling(".overrides");
+		assumeTrue("No .overrides file", expectedFile.exists());
+
+		check("overrides", new Check() {
+			public void run() throws IOException {
+				List<String> expected = new ArrayList<String>();
+				for( String line : read(expectedFile).split("\n") ) {
+					if ( !line.isEmpty() && !line.startsWith("#") ) expected.add(line);
+				}
+
+				String[] range = read(sibling(".range")).trim().split(" ");
+				VCalendar calendar = (VCalendar) VComponent.createComponentFromBlob(read(icsFile));
+				AcalRepeatRule rule = AcalRepeatRule.fromVCalendar(calendar, 1, 1);
+				assertNotNull("No repeat rule could be made", rule);
+
+				List<String> found = new ArrayList<String>();
+				for( AcalDateTime slot : rule.getInstancesInRange(
+						rangeBound(range[0], range[2]), rangeBound(range[1], range[2])) ) {
+					Masterable instance = calendar.getChildFromRecurrenceId(
+							RecurrenceId.fromString(slot.toPropertyString(PropertyName.RECURRENCE_ID)));
+					found.add(describe(slot) + " -> " + instance.getSummary()
+							+ " " + describe(instance.getStart()));
+				}
+
+				assertEquals(lines(expected), lines(found));
+			}
+		});
+	}
+
 	private static AcalDateTime rangeBound(String when, String zone) {
 		if ( zone.equals("UTC") ) return AcalDateTime.fromString(when);
 		return AcalDateTime.fromIcalendar(when, null, zone.equals("floating") ? null : zone);
