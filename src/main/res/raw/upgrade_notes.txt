@@ -146,3 +146,10 @@ Today is now marked in the week view.
 Fix a crash opening Tasks or Notes, and a new note going into the wrong calendar.
 Your password is no longer offered to a different server after a redirect, and a server's certificate must now match its name.
 If an upgrade of aCal's data fails, the data is now left untouched rather than partly cleared.
+v72=1.72
+New: Launcher icons for Tasks and Notes.
+New: Links in the location of an event or task, such as to an online meeting, can be tapped to open.
+Fix: The map button no longer cuts a location short at an '&' or '#', and is hidden when there is nothing to map.
+New: A setting for your own Jitsi servers; their meeting links open in the Jitsi Meet app as meet.jit.si links do.
+Jitsi meeting links now open in the Jitsi Meet app when it is installed, instead of in a browser.
+Fix: Events deleted on the server no longer stay in the month and day views.
